@@ -1,0 +1,48 @@
+{#
+  SPDX-FileCopyrightText: 2026 CERN.
+  SPDX-License-Identifier: MIT
+#}
+{%- set title = _("Full-text search") %}
+{%- extends config.BASE_TEMPLATE %}
+
+{%- block page_body %}
+<div class="ui container">
+  <h1>{{ _("Full-text search") }}</h1>
+  <form class="ui form" method="get" action="{{ url_for('invenio_app_rdm_records.fulltext_search') }}">
+    <div class="ui action input fluid">
+      <input type="search" name="q" value="{{ q }}" placeholder="{{ _('Search inside files') }}" autofocus>
+      <button class="ui primary button" type="submit">{{ _("Search") }}</button>
+    </div>
+  </form>
+
+  <div class="ui divider"></div>
+  {% if result.hits %}
+    <p>{{ _("Results on this page") }}: {{ result.hits | length }}</p>
+  {% endif %}
+
+  {% for hit in result.hits %}
+    <div class="ui segment">
+      <h3 class="ui header">
+        <a href="{{ hit.links.record }}">{{ hit.title or hit.record_pid }}</a>
+        <div class="sub header">
+          {{ _("Version") }} {{ hit.version }} ·
+          {{ _("File") }}:
+          <a href="{{ hit.links.file }}">{{ hit.file_key }}</a>
+        </div>
+      </h3>
+      <p>{{ hit.snippet }}</p>
+    </div>
+  {% else %}
+    {% if q %}<p>{{ _("No matching file content.") }}</p>{% endif %}
+  {% endfor %}
+
+  {% if result.hits and result.has_more %}
+    <div class="ui pagination menu">
+      {% if result.page > 1 %}
+        <a class="item" href="{{ url_for('invenio_app_rdm_records.fulltext_search', q=q, page=result.page - 1) }}">{{ _("Previous") }}</a>
+      {% endif %}
+      <a class="item" href="{{ url_for('invenio_app_rdm_records.fulltext_search', q=q, page=result.page + 1) }}">{{ _("Next") }}</a>
+    </div>
+  {% endif %}
+</div>
+{%- endblock page_body %}

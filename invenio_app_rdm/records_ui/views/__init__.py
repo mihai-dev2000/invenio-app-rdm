@@ -24,6 +24,7 @@ from invenio_app_rdm.views import create_url_rule
 
 from ..searchapp import search_app_context
 from .deposits import community_upload, deposit_create, deposit_edit
+from .fulltext import fulltext_search
 from .filters import (
     can_list_files,
     compact_number,
@@ -142,6 +143,13 @@ def create_blueprint(app):
         **create_url_rule(
             routes["record_media_file_download"],
             default_view_func=record_media_file_download,
+        )
+    )
+
+    blueprint.add_url_rule(
+        **create_url_rule(
+            routes["fulltext_search"],
+            default_view_func=fulltext_search,
         )
     )
 
