@@ -197,7 +197,7 @@
   .ft-adv-sidebar {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 0;
     min-width: 0;
   }
   .ft-adv-main {
@@ -206,13 +206,8 @@
   .ft-adv-filter-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 0.75rem;
-  }
-  .ft-adv-filter-head h2 {
-    margin: 0;
-    color: #1f2d3a;
-    font-size: 1.05rem;
   }
   .ft-adv-link-btn {
     padding: 0;
@@ -229,61 +224,39 @@
     font-weight: 700;
     text-decoration: underline;
   }
-  .ft-adv-filter-card {
-    padding: 0.9rem 1rem;
-    border: 1px solid #d7e3ee;
-    border-radius: 6px;
-    background: #fff;
-    box-shadow: 0 1px 4px rgba(30, 60, 90, 0.04);
+  .ft-adv-filter-card.ui.card.borderless.facet {
+    width: 100%;
+    margin: 0 0 1rem;
   }
-  .ft-adv-filter-card h3 {
-    margin: 0 0 0.65rem;
-    color: #1f2d3a;
-    font-size: 0.95rem;
-    line-height: 1.25;
+  .ft-adv-filter-card > .content {
+    padding: 0;
+  }
+  .ft-adv-filter-card .header {
+    margin-bottom: 0.65rem;
   }
   .ft-adv-buckets {
     display: flex;
     flex-direction: column;
-    gap: 0.38rem;
   }
   .ft-adv-check {
     display: flex;
-    align-items: flex-start;
-    gap: 0.45rem;
+    align-items: center;
+    gap: 0.5rem;
     margin: 0;
-    color: #33495c;
-    font-size: 0.88rem;
-    line-height: 1.3;
-    cursor: pointer;
   }
-  .ft-adv-check input {
-    flex: 0 0 auto;
-    width: 15px;
-    height: 15px;
-    margin: 0.12rem 0 0;
-    accent-color: #2185d0;
-    cursor: pointer;
-  }
-  .ft-adv-check-label {
+  .ft-adv-check .ui.checkbox {
     flex: 1 1 auto;
+    min-width: 0;
+  }
+  .ft-adv-check .ui.checkbox label {
     overflow-wrap: anywhere;
   }
-  .ft-adv-count {
+  .ft-adv-count.ui.label {
     flex: 0 0 auto;
-    min-width: 1.5rem;
-    padding: 0.02rem 0.35rem;
-    border-radius: 999px;
-    background: #eef3f8;
-    color: #526476;
-    font-size: 0.74rem;
-    font-weight: 600;
-    text-align: right;
+    margin: 0;
   }
   .ft-adv-child {
     margin-left: 1.1rem;
-    padding-left: 0.55rem;
-    border-left: 2px solid #e3ecf4;
   }
   .ft-adv-buckets-empty {
     margin: 0;
@@ -641,57 +614,70 @@
   <div class="ft-adv-layout">
     <aside class="ft-adv-sidebar" id="ft-adv-sidebar" aria-label="{{ _('Filters') }}">
       <div class="ft-adv-filter-head">
-        <h2>{{ _("Filters") }}</h2>
         <button type="button" id="ft-adv-clear-all" class="ft-adv-link-btn" hidden>{{ _("Clear all") }}</button>
       </div>
 
-      <div class="ft-adv-filter-card">
-        <h3>{{ _("Versions") }}</h3>
-        <label class="ft-adv-check">
-          <input type="checkbox" id="ft-adv-allversions">
-          <span class="ft-adv-check-label">{{ _("View all versions") }}</span>
-        </label>
-      </div>
-
-      <div class="ft-adv-filter-card">
-        <h3>{{ _("Publication date") }}</h3>
-        <div id="ft-adv-date-buckets" class="ft-adv-buckets ft-adv-date-buckets"></div>
-        <div class="ft-adv-date-quick" id="ft-adv-date-quick">
-          <button type="button" class="ft-adv-link-btn" data-range="6">{{ _("Last 6 months") }}</button>
-          <button type="button" class="ft-adv-link-btn" data-range="12">{{ _("Last 1 year") }}</button>
-          <button type="button" class="ft-adv-link-btn" data-range="60">{{ _("Last 5 years") }}</button>
+      <div class="ui card borderless facet ft-adv-filter-card">
+        <div class="content">
+          <h2 class="header">{{ _("Versions") }}</h2>
+          <div class="ui toggle checkbox">
+            <input type="checkbox" id="ft-adv-allversions">
+            <label for="ft-adv-allversions">{{ _("View all versions") }}</label>
+          </div>
         </div>
-        <div class="ft-adv-date-custom">
-          <input id="ft-adv-date-from" type="text" inputmode="numeric"
-                 placeholder="{{ _('From') }}" aria-label="{{ _('Publication date from') }}">
-          <span>{{ _("to") }}</span>
-          <input id="ft-adv-date-to" type="text" inputmode="numeric"
-                 placeholder="{{ _('To') }}" aria-label="{{ _('Publication date to') }}">
-          <button type="button" id="ft-adv-date-apply" class="ui mini primary button">{{ _("Apply") }}</button>
+      </div>
+
+      <div class="ui card borderless facet ft-adv-filter-card">
+        <div class="content">
+          <h2 class="header">{{ _("Publication date") }}</h2>
+          <div id="ft-adv-date-buckets" class="ft-adv-buckets ft-adv-date-buckets"></div>
+          <div class="ft-adv-date-quick" id="ft-adv-date-quick">
+            <button type="button" class="ft-adv-link-btn" data-range="6">{{ _("Last 6 months") }}</button>
+            <button type="button" class="ft-adv-link-btn" data-range="12">{{ _("Last 1 year") }}</button>
+            <button type="button" class="ft-adv-link-btn" data-range="60">{{ _("Last 5 years") }}</button>
+          </div>
+          <div class="ft-adv-date-custom">
+            <input id="ft-adv-date-from" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"
+                   placeholder="YYYY" aria-label="{{ _('Publication date from (year)') }}">
+            <span>{{ _("to") }}</span>
+            <input id="ft-adv-date-to" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"
+                   placeholder="YYYY" aria-label="{{ _('Publication date to (year)') }}">
+            <button type="button" id="ft-adv-date-apply" class="ui mini primary button">{{ _("Apply") }}</button>
+          </div>
+          <p class="ft-adv-helptext">{{ _("Enter a four-digit year (YYYY).") }}</p>
+          <p id="ft-adv-date-error" class="ft-adv-error" hidden></p>
+          <button type="button" id="ft-adv-date-clear" class="ft-adv-link-btn ft-adv-clear-date" hidden>{{ _("Clear date") }}</button>
         </div>
-        <p class="ft-adv-helptext">{{ _("e.g. 2025 or 2025-03-15") }}</p>
-        <p id="ft-adv-date-error" class="ft-adv-error" hidden></p>
-        <button type="button" id="ft-adv-date-clear" class="ft-adv-link-btn ft-adv-clear-date" hidden>{{ _("Clear date") }}</button>
       </div>
 
-      <div class="ft-adv-filter-card">
-        <h3>{{ _("Access status") }}</h3>
-        <div id="ft-adv-access-buckets" class="ft-adv-buckets"></div>
+      <div class="ui card borderless facet ft-adv-filter-card">
+        <div class="content">
+          <h2 class="header">{{ _("Access status") }}</h2>
+          <div id="ft-adv-access-buckets" class="ft-adv-buckets"></div>
+        </div>
       </div>
 
-      <div class="ft-adv-filter-card">
-        <h3>{{ _("File type") }}</h3>
-        <div id="ft-adv-filetype-buckets" class="ft-adv-buckets"></div>
+      <div class="ui card borderless facet ft-adv-filter-card">
+        <div class="content">
+          <h2 class="header">{{ _("File type") }}</h2>
+          <div id="ft-adv-filetype-buckets" class="ft-adv-buckets"></div>
+        </div>
       </div>
 
-      <div class="ft-adv-filter-card">
-        <h3>{{ _("Resource types") }}</h3>
-        <div id="ft-adv-resource-buckets" class="ft-adv-buckets"></div>
+      <div class="ui card borderless facet ft-adv-filter-card">
+        <div class="content">
+          <h2 class="header">{{ _("Resource types") }}</h2>
+          <div id="ft-adv-resource-buckets" class="ft-adv-buckets"></div>
+        </div>
       </div>
 
-      <div class="ft-adv-filter-card ft-adv-help-card">
-        <h3>{{ _("Help") }}</h3>
-        <a href="/help/search">{{ _("Search guide") }}</a>
+      <div class="ui card borderless facet ft-adv-filter-card ft-adv-help-card">
+        <div class="content">
+          <h2 class="header">{{ _("Help") }}</h2>
+          <div class="ui list">
+            <div class="item"><a href="/help/search">{{ _("Search guide") }}</a></div>
+          </div>
+        </div>
       </div>
     </aside>
 
@@ -913,13 +899,7 @@
   }
 
   function validDatePart(value) {
-    if (/^\d{4}$/.test(value)) { return true; }
-    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-    if (!match) { return false; }
-    var date = new Date(Date.UTC(parseInt(match[1], 10), parseInt(match[2], 10) - 1, parseInt(match[3], 10)));
-    return date.getUTCFullYear() === parseInt(match[1], 10) &&
-      date.getUTCMonth() === parseInt(match[2], 10) - 1 &&
-      date.getUTCDate() === parseInt(match[3], 10);
+    return /^\d{4}$/.test(value);
   }
 
   function rangeBound(value, isUpper) {
@@ -932,9 +912,21 @@
   function dateInRange(pubDate, range) {
     if (!pubDate) { return false; }
     var parts = splitDateRange(range);
-    var day = String(pubDate).slice(0, 10);
-    if (parts.from && day < rangeBound(parts.from, false)) { return false; }
-    if (parts.to && day > rangeBound(parts.to, true)) { return false; }
+    var publicationDate = String(pubDate).slice(0, 10);
+    var publicationStart = publicationDate;
+    var publicationEnd = publicationDate;
+    if (/^\\d{4}$/.test(publicationDate)) {
+      publicationStart = rangeBound(publicationDate, false);
+      publicationEnd = rangeBound(publicationDate, true);
+    } else if (/^\\d{4}-\\d{2}$/.test(publicationDate)) {
+      publicationStart = publicationDate + '-01';
+      var monthParts = publicationDate.split('-');
+      publicationEnd = publicationDate + '-' + String(new Date(Date.UTC(
+        parseInt(monthParts[0], 10), parseInt(monthParts[1], 10), 0
+      )).getUTCDate()).padStart(2, '0');
+    }
+    if (parts.from && publicationEnd < rangeBound(parts.from, false)) { return false; }
+    if (parts.to && publicationStart > rangeBound(parts.to, true)) { return false; }
     return true;
   }
 
@@ -993,20 +985,27 @@
     return true;
   }
 
+  var checkboxId = 0;
+
   function buildCheck(facet, value, label, count, checked, parentKey) {
-    var wrapper = el('label', 'ft-adv-check' + (parentKey ? ' ft-adv-child' : ''));
+    var wrapper = el('div', 'ft-adv-check' + (parentKey ? ' ft-adv-child' : ''));
     var input = document.createElement('input');
     input.type = 'checkbox';
+    input.id = 'ft-adv-facet-' + (++checkboxId);
     input.checked = !!checked;
     input.setAttribute('data-facet', facet);
     input.value = value;
     if (parentKey) {
       input.setAttribute('data-parent', parentKey);
     }
-    wrapper.appendChild(input);
-    wrapper.appendChild(el('span', 'ft-adv-check-label', label));
+    var checkbox = el('div', 'ui checkbox');
+    checkbox.appendChild(input);
+    var checkboxLabel = el('label', 'ft-adv-check-label', label);
+    checkboxLabel.htmlFor = input.id;
+    checkbox.appendChild(checkboxLabel);
+    wrapper.appendChild(checkbox);
     if (count !== null && count !== undefined) {
-      wrapper.appendChild(el('span', 'ft-adv-count', String(count)));
+      wrapper.appendChild(el('span', 'ui circular label facet-count ft-adv-count', String(count)));
     }
     return wrapper;
   }
@@ -1157,10 +1156,10 @@
     });
 
     if (document.activeElement !== dateFromInput) {
-      dateFromInput.value = parts.from;
+      dateFromInput.value = validDatePart(parts.from) ? parts.from : '';
     }
     if (document.activeElement !== dateToInput) {
-      dateToInput.value = parts.to;
+      dateToInput.value = validDatePart(parts.to) ? parts.to : '';
     }
     dateClearBtn.hidden = !selectedRange;
   }
@@ -1438,7 +1437,7 @@
     var from = dateFromInput.value.trim();
     var to = dateToInput.value.trim();
     if ((from && !validDatePart(from)) || (to && !validDatePart(to))) {
-      dateErrorEl.textContent = 'Use YYYY or YYYY-MM-DD for the date fields.';
+      dateErrorEl.textContent = 'Enter a four-digit year (YYYY) in each date field.';
       dateErrorEl.hidden = false;
       return;
     }
