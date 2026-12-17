@@ -808,6 +808,7 @@ APP_RDM_ROUTES = {
     "help_versioning": "/help/versioning",
     "record_search": "/search",
     "fulltext_search": "/search/fulltext",
+    "advanced_search": "/search/advanced",
     "record_detail": "/records/<pid_value>",
     "record_export": "/records/<pid_value>/export/<export_format>",
     "record_file_preview": "/records/<pid_value>/preview/<path:filename>",

@@ -24,6 +24,7 @@ from invenio_app_rdm.views import create_url_rule
 
 from ..searchapp import search_app_context
 from .deposits import community_upload, deposit_create, deposit_edit
+from .advanced_search import advanced_fulltext_search, advanced_search
 from .fulltext import fulltext_search
 from .filters import (
     can_list_files,
@@ -150,6 +151,20 @@ def create_blueprint(app):
         **create_url_rule(
             routes["fulltext_search"],
             default_view_func=fulltext_search,
+        )
+    )
+
+    blueprint.add_url_rule(
+        **create_url_rule(
+            routes["advanced_search"],
+            default_view_func=advanced_search,
+        )
+    )
+
+    blueprint.add_url_rule(
+        **create_url_rule(
+            routes["advanced_search"] + "/fulltext",
+            default_view_func=advanced_fulltext_search,
         )
     )
 

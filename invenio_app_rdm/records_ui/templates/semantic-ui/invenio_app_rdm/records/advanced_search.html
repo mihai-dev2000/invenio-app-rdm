@@ -1,0 +1,1729 @@
+{#
+  SPDX-FileCopyrightText: 2026 CERN.
+  SPDX-License-Identifier: MIT
+#}
+{%- set title = _("Advanced search") %}
+{%- extends config.BASE_TEMPLATE %}
+
+{%- block page_body %}
+<style>
+  .ft-adv {
+    padding-top: 1.5rem;
+    padding-bottom: 3.5rem;
+  }
+  .ft-adv-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .ft-adv-kicker {
+    display: inline-block;
+    margin-bottom: 0.4rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    background: #e8f4ff;
+    color: #1678c2;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ft-adv-head h1 {
+    margin: 0 0 0.35rem;
+    font-size: 1.9rem;
+    line-height: 1.15;
+  }
+  .ft-adv-head p {
+    margin: 0;
+    max-width: 46rem;
+    color: #5a6875;
+    font-size: 1rem;
+  }
+  .ft-adv-panel {
+    margin-bottom: 1.25rem !important;
+    padding: 1.25rem 1.4rem !important;
+    border: 1px solid #d7e3ee !important;
+    border-radius: 6px !important;
+    box-shadow: 0 2px 10px rgba(30, 60, 90, 0.06) !important;
+  }
+  .ft-adv-query {
+    margin-bottom: 1.15rem;
+  }
+  .ft-adv-fieldset {
+    margin: 0 0 1.1rem;
+    padding: 0;
+    border: none;
+  }
+  .ft-adv-fieldset legend {
+    margin-bottom: 0.55rem;
+    padding: 0;
+    color: #2c3e50;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .ft-adv-scope {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .ft-adv-scope-option {
+    position: relative;
+    display: block;
+    margin: 0;
+    cursor: pointer;
+  }
+  .ft-adv-scope-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ft-adv-scope-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 0.85rem 0.95rem;
+    border: 2px solid #d7e3ee;
+    border-radius: 6px;
+    background: #fff;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ft-adv-scope-option:hover .ft-adv-scope-card {
+    border-color: #9cc9ec;
+    background: #f8fbff;
+  }
+  .ft-adv-scope-option input:checked + .ft-adv-scope-card {
+    border-color: #2185d0;
+    background: #f2f8ff;
+    box-shadow: 0 0 0 1px #2185d0 inset;
+  }
+  .ft-adv-scope-option input:focus-visible + .ft-adv-scope-card {
+    outline: 2px solid #2185d0;
+    outline-offset: 2px;
+  }
+  .ft-adv-scope-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 2.2rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: #e8f4ff;
+    color: #1678c2;
+    font-size: 1rem;
+  }
+  .ft-adv-scope-option input:checked + .ft-adv-scope-card .ft-adv-scope-icon {
+    background: #2185d0;
+    color: #fff;
+  }
+  .ft-adv-scope-card strong {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    color: #1f2d3a;
+    font-size: 0.98rem;
+  }
+  .ft-adv-scope-card small {
+    display: block;
+    margin-top: 0.2rem;
+    color: #607080;
+    font-size: 0.83rem;
+    line-height: 1.35;
+  }
+  .ft-adv-note {
+    margin: 0.55rem 0 0;
+    color: #63727f;
+    font-size: 0.85rem;
+  }
+  .ft-adv-options {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e6edf4;
+  }
+  .ft-adv-sort {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ft-adv-sort label {
+    margin: 0;
+    color: #51606e;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .ft-adv-sort select {
+    min-width: 10rem;
+    padding: 0.38rem 0.5rem;
+    border: 1px solid #c9d6e2;
+    border-radius: 4px;
+    background: #fff;
+    color: #2c3e50;
+    font-size: 0.88rem;
+  }
+  .ft-adv-examples {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    color: #63727f;
+    font-size: 0.84rem;
+  }
+  .ft-adv-examples .ui.button {
+    margin: 0;
+  }
+  .ft-adv-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .ft-adv-layout.is-fulltext-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ft-adv-layout.is-fulltext-only .ft-adv-sidebar {
+    display: none;
+  }
+  .ft-adv-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+  .ft-adv-main {
+    min-width: 0;
+  }
+  .ft-adv-filter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .ft-adv-filter-head h2 {
+    margin: 0;
+    color: #1f2d3a;
+    font-size: 1.05rem;
+  }
+  .ft-adv-link-btn {
+    padding: 0;
+    border: none;
+    background: none;
+    color: #2185d0;
+    font-size: 0.83rem;
+    cursor: pointer;
+  }
+  .ft-adv-link-btn:hover {
+    text-decoration: underline;
+  }
+  .ft-adv-link-btn.is-active {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  .ft-adv-filter-card {
+    padding: 0.9rem 1rem;
+    border: 1px solid #d7e3ee;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(30, 60, 90, 0.04);
+  }
+  .ft-adv-filter-card h3 {
+    margin: 0 0 0.65rem;
+    color: #1f2d3a;
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+  .ft-adv-buckets {
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+  }
+  .ft-adv-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin: 0;
+    color: #33495c;
+    font-size: 0.88rem;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  .ft-adv-check input {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    margin: 0.12rem 0 0;
+    accent-color: #2185d0;
+    cursor: pointer;
+  }
+  .ft-adv-check-label {
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+  }
+  .ft-adv-count {
+    flex: 0 0 auto;
+    min-width: 1.5rem;
+    padding: 0.02rem 0.35rem;
+    border-radius: 999px;
+    background: #eef3f8;
+    color: #526476;
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-align: right;
+  }
+  .ft-adv-child {
+    margin-left: 1.1rem;
+    padding-left: 0.55rem;
+    border-left: 2px solid #e3ecf4;
+  }
+  .ft-adv-buckets-empty {
+    margin: 0;
+    color: #7a8896;
+    font-size: 0.83rem;
+  }
+  .ft-adv-date-buckets {
+    margin-bottom: 0.55rem;
+  }
+  .ft-adv-date-quick {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    margin-bottom: 0.65rem;
+  }
+  .ft-adv-date-custom {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .ft-adv-date-custom input {
+    width: 6.4rem;
+    padding: 0.35rem 0.45rem;
+    border: 1px solid #c9d6e2;
+    border-radius: 4px;
+    background: #fff;
+    color: #2c3e50;
+    font-size: 0.85rem;
+  }
+  .ft-adv-date-custom input:focus {
+    outline: 2px solid #9cc9ec;
+    outline-offset: 1px;
+  }
+  .ft-adv-date-custom .ui.button {
+    margin: 0;
+  }
+  .ft-adv-helptext {
+    margin: 0.35rem 0 0.5rem;
+    color: #7a8896;
+    font-size: 0.78rem;
+  }
+  .ft-adv-error {
+    margin: 0.35rem 0 0;
+    color: #c0392b;
+    font-size: 0.8rem;
+  }
+  .ft-adv-filter-card .ft-adv-clear-date {
+    display: inline-block;
+    margin-top: 0.55rem;
+  }
+  .ft-adv-help-card a {
+    font-size: 0.88rem;
+  }
+  .ft-adv-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #d7e3ee;
+    border-radius: 5px;
+    background: #f8fbff;
+    color: #33495c;
+    font-size: 0.9rem;
+  }
+  .ft-adv-summary .ft-adv-pill {
+    display: inline-block;
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+    background: #eef3f8;
+    color: #41566b;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .ft-adv-summary .ft-adv-pill.is-file {
+    background: #dff0ff;
+    color: #1678c2;
+  }
+  .ft-adv-summary .ft-adv-pill.is-meta {
+    background: #e7f6ec;
+    color: #237a3b;
+  }
+  .ft-adv-summary .ft-adv-hint {
+    flex-basis: 100%;
+    color: #63727f;
+    font-size: 0.82rem;
+  }
+  .ft-adv-state {
+    margin-bottom: 0.75rem;
+  }
+  .ft-adv-state .ft-adv-empty {
+    margin-bottom: 1rem;
+    padding: 2rem 1.25rem;
+    border: 1px dashed #c9d6e2;
+    border-radius: 6px;
+    background: #fbfdff;
+    text-align: center;
+  }
+  .ft-adv-state .ft-adv-empty h3 {
+    margin: 0 0 0.35rem;
+    color: #1f2d3a;
+    font-size: 1.15rem;
+  }
+  .ft-adv-state .ft-adv-empty p {
+    margin: 0 auto;
+    max-width: 36rem;
+    color: #63727f;
+    font-size: 0.92rem;
+  }
+  .ft-adv-empty-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.85rem;
+  }
+  .ft-adv-card {
+    margin-bottom: 0.85rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid #d7e3ee;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(30, 60, 90, 0.05);
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .ft-adv-card:hover {
+    border-color: #b9d3e8;
+    box-shadow: 0 4px 14px rgba(30, 60, 90, 0.09);
+  }
+  .ft-adv-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .ft-adv-card-title {
+    flex: 1 1 18rem;
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.3;
+  }
+  .ft-adv-card-title a {
+    color: #1b6ca8;
+  }
+  .ft-adv-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .ft-adv-badge {
+    display: inline-block;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .ft-adv-badge-type {
+    background: #eef3f8;
+    color: #51606e;
+  }
+  .ft-adv-badge-file {
+    background: #dff0ff;
+    color: #1678c2;
+  }
+  .ft-adv-badge-only {
+    background: #fff2d9;
+    color: #9a6200;
+  }
+  .ft-adv-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-top: 0.45rem;
+    color: #63727f;
+    font-size: 0.84rem;
+  }
+  .ft-adv-card-meta .ft-adv-dot {
+    color: #a8b5c1;
+  }
+  .ft-adv-card-desc {
+    margin: 0.55rem 0 0;
+    color: #3d4f60;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .ft-adv-filematches {
+    margin-top: 0.7rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid #dcebf8;
+    border-radius: 5px;
+    background: #f6fbff;
+  }
+  .ft-adv-filematches-title {
+    margin-bottom: 0.45rem;
+    color: #1678c2;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .ft-adv-filematch + .ft-adv-filematch {
+    margin-top: 0.55rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid #dcebf8;
+  }
+  .ft-adv-filematch-head {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #33495c;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .ft-adv-filematch-head .icon {
+    color: #5c89ad;
+    margin: 0 !important;
+  }
+  .ft-adv-filematch-head a {
+    overflow-wrap: anywhere;
+  }
+  .ft-adv-snippet {
+    margin: 0.3rem 0 0;
+    color: #42566a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .ft-adv-snippet mark {
+    padding: 0 0.1em;
+    border-radius: 2px;
+    background: #ffe58a;
+    color: inherit;
+  }
+  .ft-adv-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    color: #51606e;
+    font-size: 0.88rem;
+  }
+  .ft-adv-pagination .ui.button {
+    margin: 0;
+  }
+  .ft-adv-footer-note {
+    margin-top: 1.25rem;
+    color: #7a8896;
+    font-size: 0.8rem;
+  }
+  @media (max-width: 960px) {
+    .ft-adv-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 700px) {
+    .ft-adv-scope {
+      grid-template-columns: 1fr;
+    }
+    .ft-adv-date-custom input {
+      width: 5.5rem;
+    }
+  }
+</style>
+
+<div class="ui container ft-adv" id="ft-adv-app"
+     data-q="{{ q }}"
+     data-scope="{{ scope }}"
+     data-sort="{{ sort }}">
+  <div class="ft-adv-head">
+    <div>
+      <h1>{{ _("Advanced search") }}</h1>
+      <p>{{ _("Search record metadata, file contents, or both, using the same filters as the standard search.") }}</p>
+    </div>
+    <a class="ui tiny basic button" href="/search">{{ _("Back to standard search") }}</a>
+  </div>
+
+  <form id="ft-adv-form" class="ui form segment ft-adv-panel" method="get"
+        action="{{ url_for('invenio_app_rdm_records.advanced_search') }}">
+    <div class="ft-adv-query">
+      <div class="ui fluid huge action input">
+        <input id="ft-adv-q" name="q" type="search" value="{{ q }}"
+               placeholder="{{ _('Search titles, descriptions, creators — optionally inside files') }}"
+               autocomplete="off" aria-label="{{ _('Search query') }}">
+        <button class="ui primary button" type="submit">{{ _("Search") }}</button>
+      </div>
+    </div>
+
+    <fieldset class="ft-adv-fieldset">
+      <legend>{{ _("Search scope") }}</legend>
+      <div class="ft-adv-scope" role="radiogroup" aria-label="{{ _('Search scope') }}">
+        <label class="ft-adv-scope-option">
+          <input type="radio" name="scope" value="metadata" {% if scope == 'metadata' %}checked{% endif %}>
+          <span class="ft-adv-scope-card">
+            <span class="ft-adv-scope-icon"><i class="file alternate outline icon"></i></span>
+            <span>
+              <strong>{{ _("Metadata only") }}</strong>
+              <small>{{ _("Titles, creators, descriptions, keywords and identifiers.") }}</small>
+            </span>
+          </span>
+        </label>
+        <label class="ft-adv-scope-option">
+          <input type="radio" name="scope" value="fulltext" {% if scope == 'fulltext' %}checked{% endif %}>
+          <span class="ft-adv-scope-card">
+            <span class="ft-adv-scope-icon"><i class="file pdf outline icon"></i></span>
+            <span>
+              <strong>{{ _("Fulltext only") }}</strong>
+              <small>{{ _("Only search inside uploaded files. Matching passages are shown as snippets with their record.") }}</small>
+            </span>
+          </span>
+        </label>
+        <label class="ft-adv-scope-option">
+          <input type="radio" name="scope" value="all" {% if scope == 'all' %}checked{% endif %}>
+          <span class="ft-adv-scope-card">
+            <span class="ft-adv-scope-icon"><i class="search icon"></i></span>
+            <span>
+              <strong>{{ _("Metadata + fulltext") }}</strong>
+              <small>{{ _("Search record metadata and uploaded files together, with matching passages shown under each record.") }}</small>
+            </span>
+          </span>
+        </label>
+      </div>
+      <p id="ft-adv-scope-note" class="ft-adv-note"></p>
+    </fieldset>
+
+    <div class="ft-adv-options">
+      <div class="ft-adv-sort">
+        <label for="ft-adv-sort">{{ _("Sort by") }}</label>
+        <select id="ft-adv-sort" name="sort">
+          <option value="bestmatch" {% if sort == 'bestmatch' %}selected{% endif %}>{{ _("Best match") }}</option>
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>{{ _("Newest") }}</option>
+          <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>{{ _("Oldest") }}</option>
+          <option value="version" {% if sort == 'version' %}selected{% endif %}>{{ _("Version") }}</option>
+          <option value="mostviewed" {% if sort == 'mostviewed' %}selected{% endif %}>{{ _("Most viewed") }}</option>
+          <option value="mostdownloaded" {% if sort == 'mostdownloaded' %}selected{% endif %}>{{ _("Most downloaded") }}</option>
+        </select>
+      </div>
+      <div class="ft-adv-examples">
+        <span>{{ _("Try:") }}</span>
+        <button type="button" class="ui tiny basic button ft-adv-chip" data-q="Higgs" data-scope="metadata">{{ _("Higgs · metadata") }}</button>
+        <button type="button" class="ui tiny basic button ft-adv-chip" data-q="Higgs" data-scope="all">{{ _("Higgs · with files") }}</button>
+        <button type="button" class="ui tiny basic button ft-adv-chip" data-q="test" data-scope="all">{{ _("test · with files") }}</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="ft-adv-layout">
+    <aside class="ft-adv-sidebar" id="ft-adv-sidebar" aria-label="{{ _('Filters') }}">
+      <div class="ft-adv-filter-head">
+        <h2>{{ _("Filters") }}</h2>
+        <button type="button" id="ft-adv-clear-all" class="ft-adv-link-btn" hidden>{{ _("Clear all") }}</button>
+      </div>
+
+      <div class="ft-adv-filter-card">
+        <h3>{{ _("Versions") }}</h3>
+        <label class="ft-adv-check">
+          <input type="checkbox" id="ft-adv-allversions">
+          <span class="ft-adv-check-label">{{ _("View all versions") }}</span>
+        </label>
+      </div>
+
+      <div class="ft-adv-filter-card">
+        <h3>{{ _("Publication date") }}</h3>
+        <div id="ft-adv-date-buckets" class="ft-adv-buckets ft-adv-date-buckets"></div>
+        <div class="ft-adv-date-quick" id="ft-adv-date-quick">
+          <button type="button" class="ft-adv-link-btn" data-range="6">{{ _("Last 6 months") }}</button>
+          <button type="button" class="ft-adv-link-btn" data-range="12">{{ _("Last 1 year") }}</button>
+          <button type="button" class="ft-adv-link-btn" data-range="60">{{ _("Last 5 years") }}</button>
+        </div>
+        <div class="ft-adv-date-custom">
+          <input id="ft-adv-date-from" type="text" inputmode="numeric"
+                 placeholder="{{ _('From') }}" aria-label="{{ _('Publication date from') }}">
+          <span>{{ _("to") }}</span>
+          <input id="ft-adv-date-to" type="text" inputmode="numeric"
+                 placeholder="{{ _('To') }}" aria-label="{{ _('Publication date to') }}">
+          <button type="button" id="ft-adv-date-apply" class="ui mini primary button">{{ _("Apply") }}</button>
+        </div>
+        <p class="ft-adv-helptext">{{ _("e.g. 2025 or 2025-03-15") }}</p>
+        <p id="ft-adv-date-error" class="ft-adv-error" hidden></p>
+        <button type="button" id="ft-adv-date-clear" class="ft-adv-link-btn ft-adv-clear-date" hidden>{{ _("Clear date") }}</button>
+      </div>
+
+      <div class="ft-adv-filter-card">
+        <h3>{{ _("Access status") }}</h3>
+        <div id="ft-adv-access-buckets" class="ft-adv-buckets"></div>
+      </div>
+
+      <div class="ft-adv-filter-card">
+        <h3>{{ _("File type") }}</h3>
+        <div id="ft-adv-filetype-buckets" class="ft-adv-buckets"></div>
+      </div>
+
+      <div class="ft-adv-filter-card">
+        <h3>{{ _("Resource types") }}</h3>
+        <div id="ft-adv-resource-buckets" class="ft-adv-buckets"></div>
+      </div>
+
+      <div class="ft-adv-filter-card ft-adv-help-card">
+        <h3>{{ _("Help") }}</h3>
+        <a href="/help/search">{{ _("Search guide") }}</a>
+      </div>
+    </aside>
+
+    <div class="ft-adv-main">
+      <div id="ft-adv-summary" class="ft-adv-summary" hidden></div>
+      <div id="ft-adv-state" class="ft-adv-state" aria-live="polite"></div>
+      <div id="ft-adv-results" class="ft-adv-results"></div>
+      <div id="ft-adv-pagination" class="ft-adv-pagination"></div>
+    </div>
+  </div>
+
+  <p class="ft-adv-footer-note">
+    {{ _("Mockup only: metadata results come from the records API; file-content matches come from the full-text search endpoint and respect the same filters. In production both would be served by one unified, permission-filtered search API with a single ranking and pagination.") }}
+  </p>
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById('ft-adv-app');
+  if (!root) { return; }
+
+  var form = document.getElementById('ft-adv-form');
+  var layout = root.querySelector('.ft-adv-layout');
+  var sidebar = document.getElementById('ft-adv-sidebar');
+  var qInput = document.getElementById('ft-adv-q');
+  var sortSelect = document.getElementById('ft-adv-sort');
+  var scopeInputs = form.querySelectorAll('input[name="scope"]');
+  var scopeNote = document.getElementById('ft-adv-scope-note');
+  var summaryEl = document.getElementById('ft-adv-summary');
+  var stateEl = document.getElementById('ft-adv-state');
+  var resultsEl = document.getElementById('ft-adv-results');
+  var paginationEl = document.getElementById('ft-adv-pagination');
+
+  var allVersionsInput = document.getElementById('ft-adv-allversions');
+  var clearAllBtn = document.getElementById('ft-adv-clear-all');
+  var dateBucketsEl = document.getElementById('ft-adv-date-buckets');
+  var dateQuickEl = document.getElementById('ft-adv-date-quick');
+  var dateFromInput = document.getElementById('ft-adv-date-from');
+  var dateToInput = document.getElementById('ft-adv-date-to');
+  var dateApplyBtn = document.getElementById('ft-adv-date-apply');
+  var dateClearBtn = document.getElementById('ft-adv-date-clear');
+  var dateErrorEl = document.getElementById('ft-adv-date-error');
+  var facetEls = {
+    access_status: document.getElementById('ft-adv-access-buckets'),
+    file_type: document.getElementById('ft-adv-filetype-buckets'),
+    resource_type: document.getElementById('ft-adv-resource-buckets')
+  };
+
+  var PAGE_SIZE = 10;
+  var FULLTEXT_SIZE = 50;
+  var FILTER_KEYS = ['access_status', 'file_type', 'resource_type'];
+  var SORT_VALUES = ['bestmatch', 'newest', 'oldest', 'version', 'mostviewed', 'mostdownloaded'];
+
+  var filters = {
+    allversions: false,
+    publication_date: '',
+    access_status: [],
+    file_type: [],
+    resource_type: []
+  };
+  var labelCache = {};
+  var facetAggs = null;
+  var metaCache = {};
+  var page = 1;
+  var searchSeq = 0;
+
+  function currentScope() {
+    var checked = form.querySelector('input[name="scope"]:checked');
+    return checked ? checked.value : 'metadata';
+  }
+
+  function defaultSort() {
+    return qInput.value.trim() ? 'bestmatch' : 'newest';
+  }
+
+  function updateScopeNote() {
+    var scope = currentScope();
+    var fulltextOnly = scope === 'fulltext';
+    layout.classList.toggle('is-fulltext-only', fulltextOnly);
+    sidebar.setAttribute('aria-hidden', fulltextOnly ? 'true' : 'false');
+    if (scope === 'all') {
+      if (qInput.value.trim()) {
+        scopeNote.textContent = 'Metadata and file contents are both searched: metadata matches and file-content matches appear together, and the selected filters apply to both.';
+      } else {
+        scopeNote.textContent = 'Enter a query to search record metadata and file contents. The selected filters apply to metadata results.';
+      }
+    } else if (scope === 'fulltext') {
+      if (qInput.value.trim()) {
+        scopeNote.textContent = 'Only file contents are searched: matching passages are shown with their records, and the selected filters apply to them.';
+      } else {
+        scopeNote.textContent = 'Enter a query to search inside file contents. Only fulltext matches will be shown, and the selected filters apply to them.';
+      }
+    } else {
+      scopeNote.textContent = 'Only record metadata is searched. Choose “Fulltext only” or “Metadata + fulltext” to search inside uploaded files.';
+    }
+  }
+
+  function scopeLabel(scope) {
+    if (scope === 'all') { return 'Metadata + fulltext'; }
+    if (scope === 'fulltext') { return 'Fulltext only'; }
+    return 'Metadata only';
+  }
+
+  function activeFilterCount() {
+    return FILTER_KEYS.reduce(function (total, key) {
+      return total + filters[key].length;
+    }, 0) + (filters.publication_date ? 1 : 0) + (filters.allversions ? 1 : 0);
+  }
+
+  function hasActiveFilters() {
+    return activeFilterCount() > 0;
+  }
+
+  function syncUrl(update) {
+    var scope = currentScope();
+    var sort = sortSelect.value;
+    var q = qInput.value.trim();
+    var params = new URLSearchParams();
+    if (q) { params.set('q', q); }
+    if (scope !== 'metadata') { params.set('scope', scope); }
+    if (sort && sort !== defaultSort()) { params.set('sort', sort); }
+    if (page > 1) { params.set('page', String(page)); }
+    if (filters.allversions) { params.set('allversions', 'true'); }
+    if (filters.publication_date) { params.set('publication_date', filters.publication_date); }
+    FILTER_KEYS.forEach(function (key) {
+      filters[key].forEach(function (value) {
+        params.append(key, value);
+      });
+    });
+    var url = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+    if (update) {
+      window.history.pushState({}, '', url);
+    }
+  }
+
+  function readUrl() {
+    var params = new URLSearchParams(window.location.search);
+    qInput.value = params.get('q') || '';
+    var rawScope = params.get('scope');
+    var scope = (rawScope === 'all' || rawScope === 'fulltext') ? rawScope : 'metadata';
+    scopeInputs.forEach(function (input) {
+      input.checked = input.value === scope;
+    });
+    var sort = params.get('sort');
+    sortSelect.value = SORT_VALUES.indexOf(sort) !== -1 ? sort : defaultSort();
+    var p = parseInt(params.get('page') || '1', 10);
+    page = (isNaN(p) || p < 1) ? 1 : p;
+    filters.allversions = params.get('allversions') === 'true';
+    filters.publication_date = params.get('publication_date') || '';
+    FILTER_KEYS.forEach(function (key) {
+      filters[key] = params.getAll(key).filter(Boolean);
+    });
+    updateScopeNote();
+    renderFilters(facetAggs || {});
+  }
+
+  function fetchJson(url, headers) {
+    return fetch(url, {
+      headers: headers || { 'Accept': 'application/json' },
+      credentials: 'same-origin'
+    }).then(function (response) {
+      if (!response.ok) { throw new Error('HTTP ' + response.status); }
+      return response.json();
+    });
+  }
+
+  function escapeRegExp(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function queryTerms(q) {
+    return q.split(/\s+/).filter(function (term) {
+      return term.length > 1;
+    });
+  }
+
+  function appendHighlighted(parent, text, terms) {
+    if (!text) { return; }
+    if (!terms.length) {
+      parent.textContent = text;
+      return;
+    }
+    var regex = new RegExp('(' + terms.map(escapeRegExp).join('|') + ')', 'gi');
+    var parts = text.split(regex);
+    var lowerTerms = {};
+    terms.forEach(function (term) { lowerTerms[term.toLowerCase()] = true; });
+    parts.forEach(function (part) {
+      if (!part) { return; }
+      if (lowerTerms[part.toLowerCase()]) {
+        var mark = document.createElement('mark');
+        mark.textContent = part;
+        parent.appendChild(mark);
+      } else {
+        parent.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) { node.className = className; }
+    if (text !== undefined && text !== null) { node.textContent = text; }
+    return node;
+  }
+
+  function rememberLabel(facet, key, label) {
+    if (key && label) {
+      labelCache[facet + '|' + key] = label;
+    }
+  }
+
+  function labelFor(facet, key) {
+    return labelCache[facet + '|' + key] || key;
+  }
+
+  function splitDateRange(value) {
+    var parts = (value || '').split('..');
+    return { from: parts[0] || '', to: parts[1] || '' };
+  }
+
+  function validDatePart(value) {
+    if (/^\d{4}$/.test(value)) { return true; }
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) { return false; }
+    var date = new Date(Date.UTC(parseInt(match[1], 10), parseInt(match[2], 10) - 1, parseInt(match[3], 10)));
+    return date.getUTCFullYear() === parseInt(match[1], 10) &&
+      date.getUTCMonth() === parseInt(match[2], 10) - 1 &&
+      date.getUTCDate() === parseInt(match[3], 10);
+  }
+
+  function rangeBound(value, isUpper) {
+    if (value.length === 4) {
+      return value + (isUpper ? '-12-31' : '-01-01');
+    }
+    return value;
+  }
+
+  function dateInRange(pubDate, range) {
+    if (!pubDate) { return false; }
+    var parts = splitDateRange(range);
+    var day = String(pubDate).slice(0, 10);
+    if (parts.from && day < rangeBound(parts.from, false)) { return false; }
+    if (parts.to && day > rangeBound(parts.to, true)) { return false; }
+    return true;
+  }
+
+  function isoDate(date) {
+    var year = date.getFullYear();
+    var month = String(date.getMonth() + 1).padStart(2, '0');
+    var day = String(date.getDate()).padStart(2, '0');
+    return year + '-' + month + '-' + day;
+  }
+
+  function quickRange(months) {
+    var today = new Date();
+    var start = new Date(today.getFullYear(), today.getMonth() - months, today.getDate());
+    return isoDate(start) + '..' + isoDate(today);
+  }
+
+  function recordMatchesFilters(record) {
+    if (!record) { return !hasActiveFilters(); }
+    var metadata = record.metadata || {};
+
+    if (filters.access_status.length) {
+      var status = record.access && record.access.status;
+      if (!status || filters.access_status.indexOf(status) === -1) { return false; }
+    }
+
+    if (filters.publication_date) {
+      if (!dateInRange(metadata.publication_date, filters.publication_date)) { return false; }
+    }
+
+    if (filters.file_type.length) {
+      var entries = (record.files && record.files.entries) || {};
+      var fileTypes = Object.keys(entries).map(function (key) {
+        var entry = entries[key] || {};
+        return String(entry.ext || key.split('.').pop() || '').toLowerCase();
+      });
+      var fileTypeMatch = filters.file_type.some(function (type) {
+        return fileTypes.indexOf(String(type).toLowerCase()) !== -1;
+      });
+      if (!fileTypeMatch) { return false; }
+    }
+
+    if (filters.resource_type.length) {
+      var typeId = metadata.resource_type && metadata.resource_type.id;
+      if (!typeId) { return false; }
+      var parentType = String(typeId).split('-')[0];
+      var resourceTypeMatch = filters.resource_type.some(function (value) {
+        var parts = String(value).split('::');
+        if (parts.length > 1) {
+          return typeId === parts[1];
+        }
+        return typeId === value || parentType === value;
+      });
+      if (!resourceTypeMatch) { return false; }
+    }
+
+    return true;
+  }
+
+  function buildCheck(facet, value, label, count, checked, parentKey) {
+    var wrapper = el('label', 'ft-adv-check' + (parentKey ? ' ft-adv-child' : ''));
+    var input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = !!checked;
+    input.setAttribute('data-facet', facet);
+    input.value = value;
+    if (parentKey) {
+      input.setAttribute('data-parent', parentKey);
+    }
+    wrapper.appendChild(input);
+    wrapper.appendChild(el('span', 'ft-adv-check-label', label));
+    if (count !== null && count !== undefined) {
+      wrapper.appendChild(el('span', 'ft-adv-count', String(count)));
+    }
+    return wrapper;
+  }
+
+  function renderBucketFacet(facet, container, agg, selected) {
+    var buckets = (agg && Array.isArray(agg.buckets)) ? agg.buckets.slice() : [];
+    var seen = {};
+    buckets.forEach(function (bucket) {
+      seen[bucket.key] = true;
+      rememberLabel(facet, bucket.key, bucket.label);
+    });
+    selected.forEach(function (value) {
+      if (!seen[value]) {
+        buckets.push({ key: value, label: labelFor(facet, value), doc_count: null });
+        seen[value] = true;
+      }
+    });
+
+    container.innerHTML = '';
+    if (!buckets.length) {
+      container.appendChild(el('p', 'ft-adv-buckets-empty', 'No options available'));
+      return;
+    }
+    buckets.forEach(function (bucket) {
+      container.appendChild(buildCheck(
+        facet,
+        bucket.key,
+        bucket.label || labelFor(facet, bucket.key),
+        bucket.doc_count,
+        selected.indexOf(bucket.key) !== -1,
+        null
+      ));
+    });
+  }
+
+  function renderResourceFacet(agg, selected) {
+    var container = facetEls.resource_type;
+    var parents = [];
+    var parentMap = {};
+
+    function findParent(key) {
+      return parentMap[key] || null;
+    }
+
+    ((agg && Array.isArray(agg.buckets)) ? agg.buckets : []).forEach(function (bucket) {
+      var inner = (bucket.inner && Array.isArray(bucket.inner.buckets)) ? bucket.inner.buckets : [];
+      rememberLabel('resource_type', bucket.key, bucket.label);
+      var copy = {
+        key: bucket.key,
+        label: bucket.label,
+        doc_count: bucket.doc_count,
+        inner: inner.map(function (child) {
+          rememberLabel('resource_type', child.key, child.label);
+          return {
+            key: child.key,
+            label: child.label,
+            doc_count: child.doc_count
+          };
+        })
+      };
+      parents.push(copy);
+      parentMap[copy.key] = copy;
+    });
+
+    selected.forEach(function (value) {
+      var parts = String(value).split('::');
+      var parentKey = parts[0];
+      var childKey = parts[1];
+      var parent = findParent(parentKey);
+      if (!parent) {
+        parent = {
+          key: parentKey,
+          label: labelFor('resource_type', parentKey),
+          doc_count: null,
+          inner: []
+        };
+        parents.push(parent);
+        parentMap[parentKey] = parent;
+      }
+      if (childKey && !parent.inner.some(function (child) { return child.key === childKey; })) {
+        parent.inner.push({
+          key: childKey,
+          label: labelFor('resource_type', childKey),
+          doc_count: null
+        });
+      }
+    });
+
+    container.innerHTML = '';
+    if (!parents.length) {
+      container.appendChild(el('p', 'ft-adv-buckets-empty', 'No options available'));
+      return;
+    }
+    parents.forEach(function (parent) {
+      container.appendChild(buildCheck(
+        'resource_type',
+        parent.key,
+        parent.label || labelFor('resource_type', parent.key),
+        parent.doc_count,
+        selected.indexOf(parent.key) !== -1,
+        null
+      ));
+      parent.inner.forEach(function (child) {
+        var childValue = parent.key + '::' + child.key;
+        container.appendChild(buildCheck(
+          'resource_type',
+          childValue,
+          child.label || labelFor('resource_type', child.key),
+          child.doc_count,
+          selected.indexOf(childValue) !== -1,
+          parent.key
+        ));
+      });
+    });
+  }
+
+  function renderDateFacet(agg) {
+    var selectedRange = filters.publication_date;
+    var buckets = (agg && Array.isArray(agg.buckets)) ? agg.buckets.slice() : [];
+    var seen = {};
+    buckets.forEach(function (bucket) {
+      seen[bucket.key] = true;
+      rememberLabel('publication_date', bucket.key, bucket.label);
+    });
+    var parts = splitDateRange(selectedRange);
+    if (parts.from && parts.to && parts.from === parts.to && /^\d{4}$/.test(parts.from) && !seen[parts.from]) {
+      buckets.push({ key: parts.from, label: parts.from, doc_count: null });
+    }
+
+    dateBucketsEl.innerHTML = '';
+    buckets.forEach(function (bucket) {
+      var yearValue = bucket.key + '..' + bucket.key;
+      var dateCheck = buildCheck(
+        'publication_date',
+        yearValue,
+        bucket.label || String(bucket.key),
+        bucket.doc_count,
+        selectedRange === yearValue,
+        null
+      );
+      dateCheck.querySelector('input').setAttribute('data-date-year', bucket.key);
+      dateBucketsEl.appendChild(dateCheck);
+    });
+
+    dateQuickEl.querySelectorAll('[data-range]').forEach(function (button) {
+      var months = parseInt(button.getAttribute('data-range'), 10);
+      button.classList.toggle('is-active', selectedRange === quickRange(months));
+    });
+
+    if (document.activeElement !== dateFromInput) {
+      dateFromInput.value = parts.from;
+    }
+    if (document.activeElement !== dateToInput) {
+      dateToInput.value = parts.to;
+    }
+    dateClearBtn.hidden = !selectedRange;
+  }
+
+  function renderFilters(aggs) {
+    aggs = aggs || {};
+    allVersionsInput.checked = filters.allversions;
+    renderDateFacet(aggs.publication_date);
+    renderBucketFacet('access_status', facetEls.access_status, aggs.access_status, filters.access_status);
+    renderBucketFacet('file_type', facetEls.file_type, aggs.file_type, filters.file_type);
+    renderResourceFacet(aggs.resource_type, filters.resource_type);
+    clearAllBtn.hidden = !hasActiveFilters();
+    dateErrorEl.hidden = true;
+  }
+
+  function appendFilters(params) {
+    if (filters.allversions) { params.set('allversions', 'true'); }
+    if (filters.publication_date) { params.set('publication_date', filters.publication_date); }
+    FILTER_KEYS.forEach(function (key) {
+      filters[key].forEach(function (value) {
+        params.append(key, value);
+      });
+    });
+  }
+
+  function recordTitle(record, fallback) {
+    if (record && record.metadata && record.metadata.title) {
+      return record.metadata.title;
+    }
+    return fallback || (record && record.id) || 'Untitled record';
+  }
+
+  function recordHref(record, fallback) {
+    if (record && record.links && record.links.self_html) {
+      return record.links.self_html;
+    }
+    if (record && record.id) {
+      return '/records/' + encodeURIComponent(record.id);
+    }
+    return fallback || '#';
+  }
+
+  function renderRecordCard(record, fileHits, fileOnly, terms) {
+    var card = el('article', 'ft-adv-card');
+    var head = el('div', 'ft-adv-card-head');
+    var title = el('h3', 'ft-adv-card-title');
+    var link = el('a');
+    link.href = recordHref(record, fileHits[0] && fileHits[0].links ? fileHits[0].links.record : null);
+    link.textContent = recordTitle(record, fileHits[0] && fileHits[0].title);
+    title.appendChild(link);
+    head.appendChild(title);
+
+    var badges = el('div', 'ft-adv-badges');
+    if (record && record.ui && record.ui.resource_type && record.ui.resource_type.title_l10n) {
+      badges.appendChild(el('span', 'ft-adv-badge ft-adv-badge-type', record.ui.resource_type.title_l10n));
+    } else if (record && record.metadata && record.metadata.resource_type) {
+      var rt = record.metadata.resource_type;
+      var rtLabel = (rt.title && rt.title.en) || rt.id;
+      if (rtLabel) { badges.appendChild(el('span', 'ft-adv-badge ft-adv-badge-type', rtLabel)); }
+    }
+    if (fileOnly) {
+      badges.appendChild(el('span', 'ft-adv-badge ft-adv-badge-only', 'Matched in files only'));
+    } else if (fileHits.length) {
+      badges.appendChild(el('span', 'ft-adv-badge ft-adv-badge-file', 'File content match'));
+    }
+    head.appendChild(badges);
+    card.appendChild(head);
+
+    var metaParts = [];
+    if (record && record.metadata && Array.isArray(record.metadata.creators)) {
+      var names = record.metadata.creators
+        .map(function (creator) {
+          return creator && creator.person_or_org ? creator.person_or_org.name : null;
+        })
+        .filter(Boolean);
+      if (names.length) {
+        metaParts.push(names.slice(0, 5).join(', ') + (names.length > 5 ? ' et al.' : ''));
+      }
+    }
+    if (record && record.metadata && record.metadata.publication_date) {
+      metaParts.push(record.metadata.publication_date);
+    }
+    if (record && record.id) {
+      metaParts.push('PID: ' + record.id);
+    }
+    if (record && record.ui && record.ui.version) {
+      metaParts.push(record.ui.version);
+    }
+    if (metaParts.length) {
+      var meta = el('div', 'ft-adv-card-meta');
+      metaParts.forEach(function (part, index) {
+        if (index > 0) { meta.appendChild(el('span', 'ft-adv-dot', '·')); }
+        meta.appendChild(document.createTextNode(part));
+      });
+      card.appendChild(meta);
+    }
+
+    var description = record && record.metadata ? record.metadata.description : '';
+    if (description) {
+      var desc = el('p', 'ft-adv-card-desc');
+      desc.textContent = description.length > 280 ? description.slice(0, 277).trim() + '…' : description;
+      card.appendChild(desc);
+    }
+
+    if (fileHits.length) {
+      var box = el('div', 'ft-adv-filematches');
+      box.appendChild(el('div', 'ft-adv-filematches-title', 'Matched in file contents'));
+      fileHits.forEach(function (hit) {
+        var match = el('div', 'ft-adv-filematch');
+        var matchHead = el('div', 'ft-adv-filematch-head');
+        var icon = el('i', 'file alternate outline icon');
+        matchHead.appendChild(icon);
+        var fileLink = el('a');
+        fileLink.href = hit.links && hit.links.file ? hit.links.file : '#';
+        fileLink.target = '_blank';
+        fileLink.rel = 'noopener';
+        fileLink.textContent = hit.file_key || 'file';
+        matchHead.appendChild(fileLink);
+        match.appendChild(matchHead);
+        var snippet = el('p', 'ft-adv-snippet');
+        appendHighlighted(snippet, hit.snippet || '', terms);
+        match.appendChild(snippet);
+        box.appendChild(match);
+      });
+      card.appendChild(box);
+    }
+    return card;
+  }
+
+  function renderSummary(q, scope, metaTotal, metaErr, ftData, ftErr, shown, fileRecordCount, fileHitCount) {
+    summaryEl.hidden = false;
+    summaryEl.innerHTML = '';
+    summaryEl.appendChild(el('span', scope === 'metadata' ? 'ft-adv-pill is-meta' : 'ft-adv-pill is-file', 'Scope: ' + scopeLabel(scope)));
+
+    if (scope !== 'fulltext') {
+      var metaText = metaErr ? 'Metadata unavailable' : ('Metadata matches: ' + metaTotal);
+      summaryEl.appendChild(el('span', 'ft-adv-pill', metaText));
+    }
+
+    if (scope !== 'metadata') {
+      if (!q) {
+        summaryEl.appendChild(el('span', 'ft-adv-pill', 'File-content search: enter a query'));
+      } else if (ftErr) {
+        summaryEl.appendChild(el('span', 'ft-adv-pill', 'File-content search unavailable'));
+      } else {
+        var fileText = 'File-content matches: ' + fileHitCount + (ftData.has_more ? '+' : '');
+        summaryEl.appendChild(el('span', 'ft-adv-pill is-file', fileText));
+      }
+      summaryEl.appendChild(el('span', 'ft-adv-pill', 'Records shown: ' + shown));
+    }
+
+    if (hasActiveFilters()) {
+      summaryEl.appendChild(el('span', 'ft-adv-pill', 'Filters: ' + activeFilterCount()));
+    }
+
+    var hint = '';
+    if (scope === 'metadata') {
+      hint = 'Fulltext search is off. Choose “Fulltext only” or “Metadata + fulltext” to search inside uploaded files.';
+    } else if (!q) {
+      hint = scope === 'fulltext'
+        ? 'Fulltext search runs when you enter a query. Only file-content matches will be shown, and the selected filters apply to them.'
+        : 'File-content search runs when you enter a query. The selected metadata filters are applied to the metadata results.';
+    } else if (scope === 'fulltext') {
+      hint = 'Only file-content matches are shown, and the selected filters apply to them.';
+      if (ftData && ftData.has_more) {
+        hint += ' Showing the first ' + FULLTEXT_SIZE + ' file-content hits.';
+      }
+    } else {
+      hint = 'File-content matches are shown under matching records and respect the selected filters. Records that match only inside files are added after metadata matches.';
+      if (fileRecordCount) {
+        hint += ' ' + fileRecordCount + ' record(s) matched only in file contents.';
+      }
+      if (ftData && ftData.has_more) {
+        hint += ' Showing the first ' + FULLTEXT_SIZE + ' file-content hits.';
+      }
+    }
+    if (hint) {
+      summaryEl.appendChild(el('div', 'ft-adv-hint', hint));
+    }
+  }
+
+  function renderEmpty(q, scope, metaErr, ftErr) {
+    stateEl.innerHTML = '';
+    var box = el('div', 'ft-adv-empty');
+    if (scope === 'fulltext') {
+      if (ftErr && q) {
+        box.appendChild(el('h3', null, 'Search failed'));
+        box.appendChild(el('p', null, 'The fulltext search service could not be reached. Please try again.'));
+      } else if (!q) {
+        box.appendChild(el('h3', null, 'Enter a query to search fulltext'));
+        box.appendChild(el('p', null, 'Fulltext only searches inside uploaded files. Enter a search term above to see matching passages.'));
+      } else {
+        box.appendChild(el('h3', null, 'No matching file contents'));
+        box.appendChild(el('p', null, 'No uploaded files matched “' + q + '” with the selected filters. Try a different term or check your spelling.'));
+      }
+    } else if (metaErr && (!q || scope !== 'all' || ftErr)) {
+      box.appendChild(el('h3', null, 'Search failed'));
+      box.appendChild(el('p', null, 'The search service could not be reached. Please try again.'));
+    } else if (scope === 'all' && q) {
+      box.appendChild(el('h3', null, 'No matches in metadata or file contents'));
+      box.appendChild(el('p', null, 'No records matched “' + q + '” with the selected filters. Try a different term or check your spelling.'));
+    } else if (hasActiveFilters() && !q) {
+      box.appendChild(el('h3', null, 'No records match the selected filters'));
+      box.appendChild(el('p', null, 'Try removing a filter or widening the publication date range.'));
+    } else if (scope === 'metadata' && q) {
+      box.appendChild(el('h3', null, 'No matching records in metadata'));
+      box.appendChild(el('p', null, 'No record metadata matched “' + q + '” with the selected filters. The query may still appear inside uploaded files.'));
+    } else {
+      box.appendChild(el('h3', null, 'No records found'));
+      box.appendChild(el('p', null, 'There are no records to show.'));
+    }
+
+    var actions = el('div', 'ft-adv-empty-actions');
+    if (scope === 'metadata' && q) {
+      var filesButton = el('button', 'ui primary button', 'Also search inside files');
+      filesButton.type = 'button';
+      filesButton.addEventListener('click', function () {
+        scopeInputs.forEach(function (input) {
+          input.checked = input.value === 'all';
+        });
+        updateScopeNote();
+        runSearch(true);
+      });
+      actions.appendChild(filesButton);
+    }
+    if (hasActiveFilters()) {
+      var clearButton = el('button', 'ui basic button', 'Clear all filters');
+      clearButton.type = 'button';
+      clearButton.addEventListener('click', clearAllFilters);
+      actions.appendChild(clearButton);
+    }
+    if (actions.childNodes.length) {
+      box.appendChild(actions);
+    }
+    stateEl.appendChild(box);
+  }
+
+  function renderPagination(q, scope, sort, metaTotal) {
+    paginationEl.innerHTML = '';
+    if (scope !== 'metadata') { return; }
+    var totalPages = Math.ceil((metaTotal || 0) / PAGE_SIZE);
+    if (totalPages <= 1) { return; }
+    var prev = el('button', 'ui basic button', 'Previous');
+    prev.type = 'button';
+    prev.disabled = page <= 1;
+    prev.addEventListener('click', function () {
+      if (page > 1) { page -= 1; runSearch(true); }
+    });
+    var label = el('span', null, 'Page ' + page + ' of ' + totalPages);
+    var next = el('button', 'ui basic button', 'Next');
+    next.type = 'button';
+    next.disabled = page >= totalPages;
+    next.addEventListener('click', function () {
+      if (page < totalPages) { page += 1; runSearch(true); }
+    });
+    paginationEl.appendChild(prev);
+    paginationEl.appendChild(label);
+    paginationEl.appendChild(next);
+  }
+
+  function clearAllFilters() {
+    filters.allversions = false;
+    filters.publication_date = '';
+    filters.access_status = [];
+    filters.file_type = [];
+    filters.resource_type = [];
+    dateErrorEl.hidden = true;
+    dateFromInput.value = '';
+    dateToInput.value = '';
+    page = 1;
+    runSearch(true);
+  }
+
+  function applyDateRange() {
+    var from = dateFromInput.value.trim();
+    var to = dateToInput.value.trim();
+    if ((from && !validDatePart(from)) || (to && !validDatePart(to))) {
+      dateErrorEl.textContent = 'Use YYYY or YYYY-MM-DD for the date fields.';
+      dateErrorEl.hidden = false;
+      return;
+    }
+    if (from && to && rangeBound(from, false) > rangeBound(to, true)) {
+      dateErrorEl.textContent = 'The From date must be before the To date.';
+      dateErrorEl.hidden = false;
+      return;
+    }
+    dateErrorEl.hidden = true;
+    filters.publication_date = (!from && !to) ? '' : from + '..' + to;
+    page = 1;
+    runSearch(true);
+  }
+
+  async function runSearch(updateUrl) {
+    var seq = ++searchSeq;
+    var q = qInput.value.trim();
+    var scope = currentScope();
+    var sort = sortSelect.value;
+    updateScopeNote();
+
+    if (updateUrl) { syncUrl(true); }
+
+    stateEl.innerHTML = '';
+    resultsEl.innerHTML = '';
+    paginationEl.innerHTML = '';
+    var loading = el('div', 'ft-adv-empty');
+    loading.appendChild(el('div', 'ui active inline loader'));
+    loading.appendChild(el('span', null, ' Searching…'));
+    stateEl.appendChild(loading);
+
+    var metaData = { hits: { hits: [], total: 0 }, aggregations: {} };
+    var ftData = { hits: [], total: 0, has_more: false };
+    var metaErr = null;
+    var ftErr = null;
+
+    var metaParams = new URLSearchParams();
+    metaParams.set('q', q);
+    metaParams.set('size', String(PAGE_SIZE));
+    metaParams.set('page', String(page));
+    metaParams.set('sort', sort);
+    appendFilters(metaParams);
+    var metaUrl = '/api/records?' + metaParams.toString();
+
+    var searchMetadata = scope !== 'fulltext';
+    var searchFiles = scope !== 'metadata' && q.length > 0;
+    var tasks = [];
+    if (searchMetadata) {
+      tasks.push(
+        fetchJson(metaUrl, { 'Accept': 'application/vnd.inveniordm.v1+json' })
+          .then(function (data) { metaData = data; })
+          .catch(function (error) { metaErr = error; })
+      );
+    }
+    if (!facetAggs) {
+      var facetParams = new URLSearchParams();
+      facetParams.set('q', '');
+      facetParams.set('size', '1');
+      facetParams.set('page', '1');
+      facetParams.set('sort', 'newest');
+      tasks.push(
+        fetchJson('/api/records?' + facetParams.toString(), { 'Accept': 'application/vnd.inveniordm.v1+json' })
+          .then(function (data) { facetAggs = (data && data.aggregations) ? data.aggregations : {}; })
+          .catch(function () { /* fall back to current-query aggregations */ })
+      );
+    }
+    if (searchFiles) {
+      var ftParams = new URLSearchParams();
+      ftParams.set('q', q);
+      ftParams.set('size', String(FULLTEXT_SIZE));
+      ftParams.set('page', '1');
+      if (filters.allversions) { ftParams.set('allversions', 'true'); }
+      var ftUrl = '/search/advanced/fulltext?' + ftParams.toString();
+      tasks.push(
+        fetchJson(ftUrl)
+          .then(function (data) { ftData = data; })
+          .catch(function (error) { ftErr = error; })
+      );
+    }
+    await Promise.all(tasks);
+    if (seq !== searchSeq) { return; }
+
+    if (!facetAggs) {
+      facetAggs = (metaData && metaData.aggregations) ? metaData.aggregations : {};
+    }
+    renderFilters(facetAggs);
+
+    var metaHits = (metaData.hits && metaData.hits.hits) || [];
+    var metaTotal = metaData.hits && typeof metaData.hits.total === 'number'
+      ? metaData.hits.total
+      : metaHits.length;
+    var ftHits = searchFiles && Array.isArray(ftData.hits) ? ftData.hits : [];
+
+    var metaPids = {};
+    metaHits.forEach(function (record) { metaPids[record.id] = true; });
+
+    var rawFileGroups = {};
+    var rawFileOrder = [];
+    ftHits.forEach(function (hit) {
+      if (!hit.record_pid) { return; }
+      if (!rawFileGroups[hit.record_pid]) {
+        rawFileGroups[hit.record_pid] = [];
+        rawFileOrder.push(hit.record_pid);
+      }
+      rawFileGroups[hit.record_pid].push(hit);
+    });
+
+    var missingPids = rawFileOrder.filter(function (pid) { return !metaPids[pid]; });
+    await Promise.all(missingPids.map(function (pid) {
+      if (metaCache[pid]) { return Promise.resolve(); }
+      return fetchJson('/api/records/' + encodeURIComponent(pid), {
+        'Accept': 'application/vnd.inveniordm.v1+json'
+      }).then(function (record) {
+        metaCache[pid] = record;
+      }).catch(function () { /* fallback to full-text hit details */ });
+    }));
+    if (seq !== searchSeq) { return; }
+
+    var fileGroups = {};
+    var fileOrder = [];
+    var fileHitCount = 0;
+    rawFileOrder.forEach(function (pid) {
+      var isMetaHit = searchMetadata && !!metaPids[pid];
+      var record = isMetaHit ? null : (metaCache[pid] || null);
+      if (!isMetaHit && !recordMatchesFilters(record)) { return; }
+      fileOrder.push(pid);
+      fileGroups[pid] = rawFileGroups[pid];
+      fileHitCount += rawFileGroups[pid].length;
+    });
+
+    var terms = queryTerms(q);
+    var cards = [];
+    if (scope === 'metadata') {
+      metaHits.forEach(function (record) {
+        cards.push(renderRecordCard(record, fileGroups[record.id] || [], false, terms));
+      });
+    } else if (scope === 'fulltext') {
+      fileOrder.forEach(function (pid) {
+        var record = metaCache[pid] || null;
+        cards.push(renderRecordCard(record, fileGroups[pid], true, terms));
+      });
+    } else {
+      metaHits.forEach(function (record) {
+        cards.push(renderRecordCard(record, fileGroups[record.id] || [], false, terms));
+      });
+      fileOrder.forEach(function (pid) {
+        if (metaPids[pid]) { return; }
+        var record = metaCache[pid] || null;
+        cards.push(renderRecordCard(record, fileGroups[pid], true, terms));
+      });
+    }
+
+    stateEl.innerHTML = '';
+    resultsEl.innerHTML = '';
+    if (!cards.length) {
+      summaryEl.hidden = true;
+      summaryEl.innerHTML = '';
+      renderEmpty(q, scope, metaErr, ftErr);
+    } else {
+      var fileOnlyCount = 0;
+      if (scope === 'all') {
+        fileOnlyCount = fileOrder.filter(function (pid) { return !metaPids[pid]; }).length;
+      } else if (scope === 'fulltext') {
+        fileOnlyCount = fileOrder.length;
+      }
+      renderSummary(q, scope, metaTotal, metaErr, ftData, ftErr, cards.length, fileOnlyCount, fileHitCount);
+      cards.forEach(function (card) { resultsEl.appendChild(card); });
+      renderPagination(q, scope, sort, metaTotal);
+    }
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    page = 1;
+    runSearch(true);
+  });
+
+  scopeInputs.forEach(function (input) {
+    input.addEventListener('change', function () {
+      updateScopeNote();
+      page = 1;
+      runSearch(true);
+    });
+  });
+
+  sortSelect.addEventListener('change', function () {
+    page = 1;
+    runSearch(true);
+  });
+
+  allVersionsInput.addEventListener('change', function () {
+    filters.allversions = allVersionsInput.checked;
+    page = 1;
+    runSearch(true);
+  });
+
+  sidebar.addEventListener('change', function (event) {
+    var input = event.target;
+    if (!input || input === allVersionsInput) { return; }
+
+    if (input.hasAttribute('data-date-year')) {
+      var year = input.getAttribute('data-date-year');
+      var yearRange = year + '..' + year;
+      filters.publication_date = input.checked ? yearRange : (filters.publication_date === yearRange ? '' : filters.publication_date);
+      dateErrorEl.hidden = true;
+      page = 1;
+      runSearch(true);
+      return;
+    }
+
+    var facet = input.getAttribute('data-facet');
+    if (!facet) { return; }
+
+    var value = input.value;
+    var values = filters[facet].slice();
+    if (facet === 'resource_type') {
+      var parentKey = input.getAttribute('data-parent');
+      if (input.checked) {
+        if (parentKey) {
+          values = values.filter(function (item) { return item !== parentKey; });
+          if (values.indexOf(value) === -1) { values.push(value); }
+        } else {
+          values = values.filter(function (item) {
+            return item !== value && item.indexOf(value + '::') !== 0;
+          });
+          values.push(value);
+        }
+      } else {
+        values = values.filter(function (item) { return item !== value; });
+      }
+    } else if (input.checked) {
+      if (values.indexOf(value) === -1) { values.push(value); }
+    } else {
+      values = values.filter(function (item) { return item !== value; });
+    }
+    filters[facet] = values;
+    page = 1;
+    runSearch(true);
+  });
+
+  dateApplyBtn.addEventListener('click', applyDateRange);
+  dateFromInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); applyDateRange(); }
+  });
+  dateToInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); applyDateRange(); }
+  });
+  dateClearBtn.addEventListener('click', function () {
+    filters.publication_date = '';
+    dateErrorEl.hidden = true;
+    page = 1;
+    runSearch(true);
+  });
+  dateQuickEl.querySelectorAll('[data-range]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var range = quickRange(parseInt(button.getAttribute('data-range'), 10));
+      filters.publication_date = filters.publication_date === range ? '' : range;
+      dateErrorEl.hidden = true;
+      page = 1;
+      runSearch(true);
+    });
+  });
+  clearAllBtn.addEventListener('click', clearAllFilters);
+
+  root.querySelectorAll('.ft-adv-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      qInput.value = chip.getAttribute('data-q') || '';
+      var scope = chip.getAttribute('data-scope') || 'metadata';
+      scopeInputs.forEach(function (input) {
+        input.checked = input.value === scope;
+      });
+      sortSelect.value = defaultSort();
+      page = 1;
+      updateScopeNote();
+      runSearch(true);
+    });
+  });
+
+  window.addEventListener('popstate', function () {
+    readUrl();
+    runSearch(false);
+  });
+
+  readUrl();
+  runSearch(false);
+})();
+</script>
+{%- endblock page_body %}
